@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b91c1c">
+<title>RingoMotos Stock</title>
+<style>
+:root{--red:#b91c1c;--red2:#991b1b;--bg:#f4f5f7;--card:#fff;--ink:#171717;--muted:#6b7280;--line:#e5e7eb;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+.brand{font-size:12px;letter-spacing:2px;font-weight:800;opacity:.85}.headrow{display:flex;align-items:center;justify-content:space-between}.headrow h1{font-size:22px;margin:3px 0 0}.pill{font-size:11px;background:#ffffff24;padding:5px 9px;border-radius:99px}
+main{max-width:760px;margin:auto;padding:14px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:8px 0 12px}.muted{color:var(--muted)}.small{font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 1px 2px #00000008}
+.stat .label{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:5px}.stat.red strong{color:var(--red)}.stat.green strong{color:var(--green)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button,.btn{border:0;border-radius:12px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}
+.primary{background:var(--red);color:white}.primary:active{background:var(--red2)}.secondary{background:#fee2e2;color:#991b1b}.neutral{background:#f3f4f6;color:#222}.danger{background:#fee2e2;color:#991b1b}.full{width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:8}
+nav button{background:transparent;color:#6b7280;padding:7px 2px;font-size:11px;border-radius:9px}nav button b{display:block;font-size:19px;margin-bottom:2px}nav button.active{color:var(--red);background:#fef2f2}
+input,select{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:white;font:15px system-ui;outline:none}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 2px #b91c1c18}
+label{display:block;font-size:12px;font-weight:700;color:#4b5563;margin:10px 0 5px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.product,.saleitem{padding:12px 0;border-bottom:1px solid var(--line)}.product:last-child,.saleitem:last-child{border-bottom:0}
+.productname{font-weight:700}.tag{font-size:11px;border-radius:99px;padding:4px 8px;background:#f3f4f6;color:#4b5563}.low{background:#fff7ed;color:#c2410c}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.total{font-size:24px;font-weight:800}
+.qty{width:74px;padding:8px;text-align:center}.inlinebtn{padding:8px 10px;font-size:12px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:11px;font-size:12px;margin:12px 0}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#0008;z-index:20;display:none;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{background:white;border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:600px;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#171717;color:white;padding:10px 16px;border-radius:99px;z-index:30;font-size:13px;display:none}
+@media(min-width:650px){main{padding:22px}.modal{align-items:center}.sheet{border-radius:18px}}
+</style>
+</head>
+<body>
+<header><div class="headrow"><div><div class="brand">RINGOMOTOS</div><h1>Stock & Ventas</h1></div><span class="pill">Modo local</span></div></header>
+<main>
+<section id="home" class="page active">
+ <h2>Resumen de hoy</h2>
+ <div class="grid">
+  <div class="stat red"><div class="label">Ventas de hoy</div><strong id="todayTotal">$0</strong></div>
+  <div class="stat green"><div class="label">Efectivo</div><strong id="todayCash">$0</strong></div>
+  <div class="stat"><div class="label">Transferencias</div><strong id="todayTransfer">$0</strong></div>
+ </div>
+ <div class="actions"><button class="primary" onclick="showPage('sale')">＋ Nueva venta</button><button class="secondary" onclick="openProduct()">＋ Agregar producto</button></div>
+ <div class="card" style="margin-top:14px"><div class="between"><b>Stock bajo</b><span class="tag low" id="lowCount">0 artículos</span></div><div id="lowList" class="small muted" style="margin-top:8px">No hay alertas.</div></div>
+ <div class="notice">Tus datos se guardan en este navegador y en este celular. Hacé una copia de seguridad periódicamente desde Informes.</div>
+</section>
+
+<section id="products" class="page">
+ <div class="between"><h2>Productos</h2><button class="primary inlinebtn" onclick="openProduct()">＋ Agregar</button></div>
+ <input id="searchProduct" placeholder="Buscar por nombre o código…" oninput="renderProducts()">
+ <div id="productList" class="card" style="margin-top:12px"></div>
+</section>
+
+<section id="sale" class="page">
+ <h2>Nueva venta</h2>
+ <div class="card">
+  <label>Buscar producto</label><input id="saleSearch" placeholder="Escribí el nombre o código…" oninput="renderSaleChoices()">
+  <div id="saleChoices"></div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="between"><b>Detalle de la venta</b><span class="tag" id="cartCount">0 artículos</span></div>
+  <div id="cartList" class="muted small" style="margin-top:8px">Todavía no agregaste productos.</div>
+  <hr><div class="between"><b>Total</b><span class="total" id="cartTotal">$0</span></div>
+  <label>Forma de pago</label><select id="payment"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select>
+  <button class="primary full" style="margin-top:14px" onclick="confirmSale()">Confirmar venta y descontar stock</button>
+ </div>
+</section>
+
+<section id="reports" class="page">
+ <h2>Informes</h2>
+ <div class="card">
+  <label>Desde</label><input type="date" id="dateFrom" onchange="renderReports()">
+  <label>Hasta</label><input type="date" id="dateTo" onchange="renderReports()">
+  <div class="grid" style="margin-top:12px">
+   <div class="stat red"><div class="label">Total vendido</div><strong id="rTotal">$0</strong></div>
+   <div class="stat"><div class="label">Cantidad de ventas</div><strong id="rCount">0</strong></div>
+   <div class="stat green"><div class="label">Efectivo</div><strong id="rCash">$0</strong></div>
+   <div class="stat"><div class="label">Transferencias</div><strong id="rTransfer">$0</strong></div>
+  </div>
+ </div>
+ <h2 style="margin-top:18px">Historial</h2><div class="card" id="history"></div>
+ <h2 style="margin-top:18px">Respaldo de datos</h2>
+ <div class="card">
+  <p class="small muted">Exportá un archivo con tus productos y ventas. Guardalo en un lugar seguro. Si cambiás de celular o navegador, podés importar ese archivo.</p>
+  <button class="primary full" onclick="backup()">Descargar copia de seguridad</button>
+  <label class="btn neutral full" style="display:block;text-align:center;margin-top:9px">Restaurar copia de seguridad<input type="file" accept="application/json,.json" onchange="restoreBackup(event)" style="display:none"></label>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <h2>Configuración</h2>
+ <div class="card">
+  <b>RingoMotos Stock</b><p class="small muted">Versión inicial · Uso local en un solo dispositivo.</p>
+  <hr>
+  <p class="small">Los precios se registran en pesos argentinos. Cada venta confirmada descuenta automáticamente las cantidades del inventario.</p>
+  <button class="neutral full" onclick="showPage('reports')">Ir a informes y respaldo</button>
+ </div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Inicio</button>
+ <button data-page="products" onclick="showPage('products')"><b>▤</b>Productos</button>
+ <button data-page="sale" onclick="showPage('sale')"><b>＋</b>Venta</button>
+ <button data-page="reports" onclick="showPage('reports')"><b>▥</b>Informes</button>
+ <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Más</button>
+</nav>
+<div class="modal" id="productModal"><div class="sheet">
+ <div class="between"><h2 id="modalTitle">Agregar producto</h2><button class="neutral inlinebtn" onclick="closeProduct()">✕</button></div>
+ <input type="hidden" id="pId">
+ <label>Código / referencia</label><input id="pCode" placeholder="Ej. CAM-300-14">
+ <label>Nombre del producto</label><input id="pName" placeholder="Ej. Cámara 300x14">
+ <div class="row"><div><label>Precio de compra ($)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0"></div><div><label>Precio de venta ($)</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="0"></div></div>
+ <div class="row"><div><label>Stock actual</label><input id="pStock" type="number" min="0" step="1" placeholder="0"></div><div><label>Alerta cuando queden</label><input id="pMin" type="number" min="0" step="1" value="2"></div></div>
+ <button class="primary full" style="margin-top:16px" onclick="saveProduct()">Guardar producto</button>
+ </div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='ringomotos_stock_v1';
+let db=loadDB(), cart=[];
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],sales:[]}}catch(e){return {products:[],sales:[]}}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function money(n){return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(Number(n)||0)}
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='home')renderHome();if(id==='products')renderProducts();if(id==='sale'){renderSaleChoices();renderCart()}if(id==='reports')renderReports();window.scrollTo(0,0)}
+function renderHome(){let s=db.sales.filter(x=>x.date===today());let total=s.reduce((a,x)=>a+x.total,0);document.getElementById('todayTotal').textContent=money(total);document.getElementById('todayCash').textContent=money(s.filter(x=>x.payment==='Efectivo').reduce((a,x)=>a+x.total,0));document.getElementById('todayTransfer').textContent=money(s.filter(x=>x.payment==='Transferencia').reduce((a,x)=>a+x.total,0));let low=db.products.filter(p=>Number(p.stock)<=Number(p.min));document.getElementById('lowCount').textContent=low.length+' artículos';document.getElementById('lowList').innerHTML=low.length?low.map(p=>`<div class="between" style="padding:5px 0"><span>${esc(p.name)}</span><b>${p.stock} u.</b></div>`).join(''):'No hay alertas.'}
+function renderProducts(){let q=(document.getElementById('searchProduct')?.value||'').toLowerCase();let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));let el=document.getElementById('productList');el.innerHTML=arr.length?arr.map(p=>`<div class="product"><div class="between"><div style="min-width:0"><div class="productname">${esc(p.name)}</div><div class="small muted">${esc(p.code||'Sin código')} · Venta: ${money(p.price)}</div><div class="small ${p.stock<=p.min?'low':''}">Stock disponible: <b>${p.stock}</b> ${p.stock<=p.min?'<span class="tag low">Stock bajo</span>':''}</div><div class="row" style="margin-top:8px;max-width:190px"><button class="neutral inlinebtn" onclick="adjustStock('${p.id}',-1)">−</button><button class="neutral inlinebtn" onclick="adjustStock('${p.id}',1)">＋</button><span class="small muted">Modificar stock</span></div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="neutral inlinebtn" onclick="openProduct('${p.id}')">Editar</button><button class="danger inlinebtn" onclick="deleteProduct('${p.id}')">Eliminar</button></div></div></div>`).join(''):'<div class="empty">Todavía no hay productos. Tocá “Agregar” para cargar el primero.</div>'}
+function adjustStock(id,delta){let p=db.products.find(x=>x.id===id);if(!p)return;if(Number(p.stock)+delta<0){toast('El stock no puede quedar negativo.');return}p.stock=Number(p.stock)+delta;saveDB();renderProducts();renderHome();toast('Stock actualizado: '+p.name+' ('+p.stock+')')}
+function openProduct(id){let p=db.products.find(x=>x.id===id);document.getElementById('modalTitle').textContent=p?'Editar producto':'Agregar producto';document.getElementById('pId').value=p?.id||'';document.getElementById('pCode').value=p?.code||'';document.getElementById('pName').value=p?.name||'';document.getElementById('pCost').value=p?.cost??'';document.getElementById('pPrice').value=p?.price??'';document.getElementById('pStock').value=p?.stock??'';document.getElementById('pMin').value=p?.min??2;document.getElementById('productModal').classList.add('show')}
+function closeProduct(){document.getElementById('productModal').classList.remove('show')}
+function saveProduct(){let id=document.getElementById('pId').value,name=document.getElementById('pName').value.trim(),code=document.getElementById('pCode').value.trim(),cost=Number(document.getElementById('pCost').value||0),price=Number(document.getElementById('pPrice').value),stock=Number(document.getElementById('pStock').value),min=Number(document.getElementById('pMin').value||0);if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||!Number.isInteger(min)||min<0){toast('Revisá nombre, precio y cantidades.');return}if(code&&db.products.some(p=>p.code.toLowerCase()===code.toLowerCase()&&p.id!==id)){toast('Ese código ya existe.');return}if(id){let p=db.products.find(x=>x.id===id);Object.assign(p,{name,code,cost,price,stock,min})}else db.products.push({id:crypto.randomUUID(),name,code,cost,price,stock,min});saveDB();closeProduct();renderProducts();renderHome();toast('Producto guardado')}
+function deleteProduct(id){let p=db.products.find(x=>x.id===id);if(!confirm('¿Eliminar '+p.name+' del catálogo? Las ventas anteriores se conservan.'))return;db.products=db.products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);saveDB();renderProducts();toast('Producto eliminado')}
+function renderSaleChoices(){let q=(document.getElementById('saleSearch')?.value||'').toLowerCase();let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)&&p.stock>0);document.getElementById('saleChoices').innerHTML=arr.length?arr.map(p=>`<div class="between" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.name)}</b><div class="small muted">${money(p.price)} · Stock ${p.stock}</div></div><button class="secondary inlinebtn" onclick="addCart('${p.id}')">Agregar</button></div>`).join(''):'<div class="small muted" style="padding:12px 0">No hay productos disponibles para esa búsqueda.</div>'}
+function addCart(id){let p=db.products.find(x=>x.id===id),c=cart.find(x=>x.id===id);if(!p)return;if(c){if(c.qty>=p.stock){toast('No hay más unidades disponibles.');return}c.qty++}else cart.push({id,qty:1});renderCart()}
+function changeQty(id,delta){let c=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);if(!c||!p)return;c.qty+=delta;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);else if(c.qty>p.stock){c.qty=p.stock;toast('No alcanza el stock disponible.')}renderCart()}
+function renderCart(){let el=document.getElementById('cartList');el.innerHTML=cart.length?cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return p?`<div class="saleitem"><div class="between"><div><b>${esc(p.name)}</b><div class="small muted">${money(p.price)} c/u</div></div><div class="row" style="flex:0 0 auto"><button class="neutral inlinebtn" onclick="changeQty('${p.id}',-1)">−</button><b>${c.qty}</b><button class="neutral inlinebtn" onclick="changeQty('${p.id}',1)">＋</button></div></div><div class="small muted" style="text-align:right">${money(p.price*c.qty)}</div></div>`:''}).join(''):'<div class="empty">Todavía no agregaste productos.</div>';let total=cart.reduce((a,c)=>{let p=db.products.find(x=>x.id===c.id);return a+(p?p.price*c.qty:0)},0);document.getElementById('cartTotal').textContent=money(total);document.getElementById('cartCount').textContent=cart.reduce((a,c)=>a+c.qty,0)+' unidades'}
+function confirmSale(){if(!cart.length){toast('Agregá al menos un producto.');return}for(let c of cart){let p=db.products.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('Stock insuficiente. Revisá el carrito.');return}}let items=cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return {id:p.id,name:p.name,code:p.code,qty:c.qty,price:p.price,cost:p.cost||0,subtotal:p.price*c.qty}});let total=items.reduce((a,x)=>a+x.subtotal,0);if(!confirm('Confirmar venta por '+money(total)+' mediante '+document.getElementById('payment').value+'?'))return;items.forEach(i=>db.products.find(p=>p.id===i.id).stock-=i.qty);db.sales.unshift({id:crypto.randomUUID(),date:today(),time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),payment:document.getElementById('payment').value,total,items});cart=[];saveDB();renderCart();renderSaleChoices();renderHome();toast('Venta registrada y stock actualizado.')}
+function renderReports(){let from=document.getElementById('dateFrom').value||'0000-01-01',to=document.getElementById('dateTo').value||'9999-12-31';let arr=db.sales.filter(s=>s.date>=from&&s.date<=to);let sum=arr.reduce((a,s)=>a+s.total,0),cash=arr.filter(s=>s.payment==='Efectivo').reduce((a,s)=>a+s.total,0),trans=arr.filter(s=>s.payment==='Transferencia').reduce((a,s)=>a+s.total,0);document.getElementById('rTotal').textContent=money(sum);document.getElementById('rCount').textContent=arr.length;document.getElementById('rCash').textContent=money(cash);document.getElementById('rTransfer').textContent=money(trans);document.getElementById('history').innerHTML=arr.length?arr.map(s=>`<div class="product"><div class="between"><b>${s.date} · ${s.time}</b><b>${money(s.total)}</b></div><div class="small muted">${esc(s.payment)} · ${s.items.reduce((a,i)=>a+i.qty,0)} unidades</div><div class="small muted">${s.items.map(i=>esc(i.name)+' × '+i.qty).join(', ')}</div></div>`).join(''):'<div class="empty">No hay ventas en ese período.</div>'}
+function backup(){let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-ringomotos-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Copia de seguridad descargada')}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos y ventas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales};saveDB();renderHome();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};r.readAsText(f)}
+document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();renderHome();renderProducts();renderReports();
+</script>
+</body></html>
