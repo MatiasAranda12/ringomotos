@@ -119,6 +119,12 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
    <div class="stat"><div class="label">Transferencias recibidas</div><strong id="rTransfer">$0</strong></div>
   </div>
  </div>
+ <h2 style="margin-top:18px">Ventas por artículos</h2>
+ <div class="card">
+  <p class="small muted">Unidades e importe vendido por producto en el período seleccionado. Incluye ventas en efectivo, transferencia, mixtas y a crédito, aunque estén pendientes de cobro.</p>
+  <button class="primary full" onclick="exportArticleReport()">Descargar informe para Excel</button>
+  <div id="articleReport" style="margin-top:12px;overflow-x:auto"></div>
+ </div>
  <h2 style="margin-top:18px">Historial de ventas</h2><div class="card" id="history"></div>
  <h2 style="margin-top:18px">Movimientos de cobros</h2><div class="card" id="collectionHistory"></div>
  <h2 style="margin-top:18px">Respaldo de datos</h2>
@@ -131,7 +137,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
 
 <section id="settings" class="page">
  <h2>Configuración</h2><div class="card">
-  <b>RingoMotos Stock</b><p class="small muted">Versión con pagos mixtos y cuentas por cobrar.</p><hr>
+  <b>RingoMotos Stock</b><p class="small muted">Versión con pagos mixtos, cuentas por cobrar e informe por artículos.</p><hr>
   <p class="small">Los datos se guardan localmente en este dispositivo. Para pasar la información a otro equipo, usá el respaldo manual.</p>
   <button class="neutral full" onclick="showPage('reports')">Ir a informes y respaldo</button>
  </div>
@@ -319,7 +325,35 @@ function renderReports(){
  collections.forEach(p=>{cash+=Number(p.cashAmount)||0;trans+=Number(p.transferAmount)||0});
  document.getElementById('rTotal').textContent=money(sum);document.getElementById('rCount').textContent=arr.length;document.getElementById('rCash').textContent=money(cash);document.getElementById('rTransfer').textContent=money(trans);
  document.getElementById('history').innerHTML=arr.length?arr.map(s=>`<div class="product"><div class="between"><b>${esc(s.date)} · ${esc(s.time)}</b><b>${money(s.total)}</b></div><div class="small muted">Efectivo: ${money(s.cashAmount||0)} · Transferencia: ${money(s.transferAmount||0)}</div>${s.customer?`<div class="small muted">Cliente: ${esc(s.customer)} (cuenta por cobrar)</div>`:''}<div class="small muted">${(s.items||[]).reduce((a,i)=>a+i.qty,0)} unidades · ${(s.items||[]).map(i=>esc(i.name)+' × '+i.qty).join(', ')}</div></div>`).join(''):'<div class="empty">No hay ventas en ese período.</div>';
- document.getElementById('collectionHistory').innerHTML=collections.length?collections.map(p=>`<div class="product"><div class="between"><b>${esc(p.date)} · ${esc(p.customer)}</b><b>${money(p.amount)}</b></div><div class="small muted">Efectivo: ${money(p.cashAmount)} · Transferencia: ${money(p.transferAmount)}</div></div>`).join(''):'<div class="empty">No hay cobros posteriores en ese período.</div>'
+ document.getElementById('collectionHistory').innerHTML=collections.length?collections.map(p=>`<div class="product"><div class="between"><b>${esc(p.date)} · ${esc(p.customer)}</b><b>${money(p.amount)}</b></div><div class="small muted">Efectivo: ${money(p.cashAmount)} · Transferencia: ${money(p.transferAmount)}</div></div>`).join(''):'<div class="empty">No hay cobros posteriores en ese período.</div>';
+ renderArticleReport(arr)
+}
+function getArticleTotals(sales){
+ const map=new Map();
+ sales.forEach(s=>(s.items||[]).forEach(i=>{
+  const key=String(i.id||i.code||i.name||'Artículo');
+  const qty=Number(i.qty)||0;
+  const subtotal=Number.isFinite(Number(i.subtotal))?Number(i.subtotal):(Number(i.price)||0)*qty;
+  if(!map.has(key))map.set(key,{id:key,name:i.name||'Artículo sin nombre',code:i.code||'',qty:0,total:0,saleCount:0});
+  const item=map.get(key);item.qty+=qty;item.total+=subtotal;item.saleCount+=1;
+ }));
+ return [...map.values()].sort((a,b)=>b.qty-a.qty||b.total-a.total||a.name.localeCompare(b.name,'es'))
+}
+function renderArticleReport(sales){
+ const rows=getArticleTotals(sales),el=document.getElementById('articleReport');
+ if(!rows.length){el.innerHTML='<div class="empty">No hay artículos vendidos en ese período.</div>';return}
+ const totalQty=rows.reduce((a,x)=>a+x.qty,0),totalAmount=rows.reduce((a,x)=>a+x.total,0);
+ el.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:12px;min-width:440px"><thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th style="padding:9px 5px">Artículo</th><th style="padding:9px 5px;text-align:right">Unid.</th><th style="padding:9px 5px;text-align:right">Precio prom.</th><th style="padding:9px 5px;text-align:right">Total vendido</th></tr></thead><tbody>${rows.map(x=>`<tr style="border-bottom:1px solid var(--line)"><td style="padding:9px 5px"><b>${esc(x.name)}</b>${x.code?`<div class="small muted">${esc(x.code)}</div>`:''}</td><td style="padding:9px 5px;text-align:right">${x.qty}</td><td style="padding:9px 5px;text-align:right">${money(x.qty?x.total/x.qty:0)}</td><td style="padding:9px 5px;text-align:right;font-weight:700">${money(x.total)}</td></tr>`).join('')}</tbody><tfoot><tr><th style="padding:10px 5px;text-align:left">TOTAL</th><th style="padding:10px 5px;text-align:right">${totalQty}</th><th></th><th style="padding:10px 5px;text-align:right">${money(totalAmount)}</th></tr></tfoot></table>`
+}
+function exportArticleReport(){
+ const from=document.getElementById('dateFrom').value||'0000-01-01',to=document.getElementById('dateTo').value||'9999-12-31';
+ const sales=db.sales.filter(s=>s.date>=from&&s.date<=to),rows=getArticleTotals(sales);
+ if(!rows.length){toast('No hay artículos vendidos para exportar.');return}
+ const safe=v=>{let x=String(v??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+ const lines=[['Artículo','Código','Unidades vendidas','Precio promedio','Importe total','Cantidad de ventas'],...rows.map(x=>[x.name,x.code,x.qty,(x.qty?x.total/x.qty:0).toFixed(2),x.total.toFixed(2),x.saleCount])];
+ const csv='\uFEFF'+lines.map(row=>row.map(safe).join(';')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ventas-por-articulo-'+from+'-a-'+to+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Informe descargado para abrir en Excel.')
 }
 function backup(){
  let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:2,exportedAt:new Date().toISOString(),products:db.products,sales:db.sales,receivables:db.receivables},null,2)],{type:'application/json'});
