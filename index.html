@@ -148,5 +148,12 @@ function renderReports(){let from=document.getElementById('dateFrom').value||'00
 function backup(){let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-ringomotos-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Copia de seguridad descargada')}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos y ventas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales};saveDB();renderHome();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};r.readAsText(f)}
 document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();renderHome();renderProducts();renderReports();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(error => console.error('Error al registrar:', error));
+  });
+}
 </script>
+ 
 </body></html>
