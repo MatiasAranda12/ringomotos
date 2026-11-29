@@ -143,14 +143,21 @@ function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
 function money(n){return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(Number(n)||0)}
 function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(s){ function toggleMixedPayment(){
+function toast(s){
+  let t=document.getElementById('toast');
+  t.textContent=s;
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',2300);
+}
+
+function toggleMixedPayment(){
   const mixed = document.getElementById('payment').value === 'Mixto';
   document.getElementById('mixedPaymentFields').classList.toggle('hidden', !mixed);
   if (!mixed) {
     document.getElementById('cashAmount').value = '';
     document.getElementById('transferAmount').value = '';
   }
-}let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+}
 function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='home')renderHome();if(id==='products')renderProducts();if(id==='sale'){renderSaleChoices();renderCart()}if(id==='reports')renderReports();window.scrollTo(0,0)}
 function renderHome(){
   let s=db.sales.filter(x=>x.date===today());
