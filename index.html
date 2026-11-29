@@ -20,7 +20,7 @@ h2{font-size:19px;margin:8px 0 12px}.muted{color:var(--muted)}.small{font-size:1
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 button,.btn{border:0;border-radius:12px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}
 .primary{background:var(--red);color:white}.primary:active{background:var(--red2)}.secondary{background:#fee2e2;color:#991b1b}.neutral{background:#f3f4f6;color:#222}.danger{background:#fee2e2;color:#991b1b}.full{width:100%}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:8}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(8,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:8}
 nav button{background:transparent;color:#6b7280;padding:6px 1px;font-size:10px;border-radius:9px;min-width:0}nav button b{display:block;font-size:18px;margin-bottom:2px}nav button.active{color:var(--red);background:#fef2f2}
 input,select{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:white;font:15px system-ui;outline:none}
 input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 2px #b91c1c18}
@@ -119,6 +119,56 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
  <div class="notice">Los cobros parciales se guardan como movimientos independientes. Una cuenta se cierra automáticamente cuando el saldo llega a cero.</div>
 </section>
 
+<section id="cash" class="page">
+ <h2>Caja</h2>
+ <div class="grid">
+  <div class="stat green"><div class="label">Efectivo disponible</div><strong id="cashBalance">$0</strong></div>
+  <div class="stat"><div class="label">Transferencias disponibles</div><strong id="transferBalance">$0</strong></div>
+  <div class="stat red" style="grid-column:1/-1"><div class="label">Saldo total de caja</div><strong id="totalBalance">$0</strong></div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h2 style="margin-top:0">Saldo inicial de caja</h2>
+  <p class="small muted">Importes de apertura. Podés modificarlos cuando termines las pruebas y comiences con los saldos reales.</p>
+  <div class="row"><div><label>Efectivo ($)</label><input id="openingCash" type="number" min="0" step="0.01"></div><div><label>Transferencia ($)</label><input id="openingTransfer" type="number" min="0" step="0.01"></div></div>
+  <label>Fecha de apertura</label><input id="openingDate" type="date">
+  <button class="neutral full" style="margin-top:10px" onclick="saveCashOpening()">Guardar saldo inicial</button>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h2 style="margin-top:0">Registrar movimiento manual</h2>
+  <label>Tipo</label><select id="manualType"><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select>
+  <label>Descripción</label><input id="manualDesc" placeholder="Ej. gasto de envío, aporte de dinero…">
+  <label>Fecha</label><input id="manualDate" type="date">
+  <label>Medio de pago</label><select id="manualMethod" onchange="toggleManualMixed()"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option><option value="Mixto">Mixto</option></select>
+  <label>Importe total ($)</label><input id="manualAmount" type="number" min="0.01" step="0.01" placeholder="0">
+  <div id="manualMixedFields" class="hidden"><label>Parte en efectivo ($)</label><input id="manualCash" type="number" min="0" step="0.01"><label>Parte por transferencia ($)</label><input id="manualTransfer" type="number" min="0" step="0.01"></div>
+  <button class="primary full" style="margin-top:12px" onclick="addManualCashMovement()">Guardar movimiento</button>
+ </div>
+ <h2 style="margin-top:18px">Movimientos de caja</h2>
+ <div class="card"><div class="row"><div><label>Desde</label><input type="date" id="cashFrom" onchange="renderCash()"></div><div><label>Hasta</label><input type="date" id="cashTo" onchange="renderCash()"></div></div><div id="cashHistory" style="margin-top:10px"></div></div>
+ <div class="notice">Las ventas cobradas, entregas iniciales, cobros posteriores y pagos a proveedores se reflejan automáticamente. Las ventas a crédito no ingresan a caja hasta que se cobran.</div>
+</section>
+<section id="suppliers" class="page">
+ <h2>Proveedores</h2>
+ <div class="card">
+  <h2 style="margin-top:0">Agregar proveedor</h2>
+  <label>Nombre del proveedor</label><input id="supplierName" placeholder="Nombre o razón social">
+  <label>Dato de contacto (opcional)</label><input id="supplierContact" placeholder="Teléfono o referencia">
+  <button class="primary full" style="margin-top:12px" onclick="addSupplier()">Guardar proveedor</button>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h2 style="margin-top:0">Registrar compra</h2>
+  <label>Proveedor</label><select id="purchaseSupplier"></select>
+  <label>Descripción de la compra</label><input id="purchaseDesc" placeholder="Ej. mercadería, repuestos…">
+  <label>Fecha</label><input id="purchaseDate" type="date">
+  <label>Importe total ($)</label><input id="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="0">
+  <label>Pago realizado ahora ($) — opcional</label><input id="purchasePaid" type="number" min="0" step="0.01" value="0" oninput="togglePurchasePayment()">
+  <div id="purchasePaymentFields" class="hidden"><label>Forma de pago</label><select id="purchaseMethod" onchange="togglePurchaseMixed()"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option><option value="Mixto">Mixto</option></select><div id="purchaseMixedFields" class="hidden"><label>Pagado en efectivo ($)</label><input id="purchaseCash" type="number" min="0" step="0.01"><label>Pagado por transferencia ($)</label><input id="purchaseTransfer" type="number" min="0" step="0.01"></div></div>
+  <button class="primary full" style="margin-top:12px" onclick="addPurchase()">Registrar compra</button>
+  <p class="small muted">La parte no pagada queda como deuda. Solo el importe efectivamente pagado se descuenta de Caja.</p>
+ </div>
+ <h2 style="margin-top:18px">Cuentas de proveedores</h2><div id="supplierList" class="card"></div>
+ <h2 style="margin-top:18px">Historial de compras</h2><div id="purchaseHistory" class="card"></div>
+</section>
 <section id="reports" class="page">
  <h2>Informes</h2>
  <div class="card">
@@ -141,7 +191,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
  <h2 style="margin-top:18px">Movimientos de cobros</h2><div class="card" id="collectionHistory"></div>
  <h2 style="margin-top:18px">Respaldo de datos</h2>
  <div class="card">
-  <p class="small muted">Exportá productos, ventas, cuentas por cobrar, cobros e ingresos de mercadería. Guardá el archivo en un lugar seguro.</p>
+  <p class="small muted">Exportá productos, ventas, cuentas por cobrar, ingresos de mercadería, Caja, proveedores y compras. Guardá el archivo en un lugar seguro.</p>
   <button class="primary full" onclick="backup()">Descargar copia de seguridad</button>
   <label class="btn neutral full" style="display:block;text-align:center;margin-top:9px">Restaurar copia de seguridad<input type="file" accept="application/json,.json" onchange="restoreBackup(event)" style="display:none"></label>
  </div>
@@ -149,8 +199,8 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
 
 <section id="settings" class="page">
  <h2>Configuración</h2><div class="card">
-  <b>RingoMotos Stock</b><p class="small muted">Versión con pagos mixtos, cuentas por cobrar, informe por artículos e ingreso de mercadería.</p><hr>
-  <p class="small">Los datos se guardan localmente en este dispositivo. Para pasar la información a otro equipo, usá el respaldo manual.</p>
+  <b>RingoMotos Stock</b><p class="small muted">Versión con Caja, Proveedores, pagos mixtos, cuentas por cobrar e ingreso de mercadería.</p><hr>
+  <p class="small">Los datos se guardan localmente en este dispositivo. Para pasar la información a otro equipo, usá el respaldo manual. Caja y Proveedores también quedan incluidos en la copia de seguridad.</p>
   <button class="neutral full" onclick="showPage('reports')">Ir a informes y respaldo</button>
  </div>
 </section>
@@ -160,6 +210,8 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
  <button data-page="products" onclick="showPage('products')"><b>▤</b>Stock</button>
  <button data-page="sale" onclick="showPage('sale')"><b>＋</b>Venta</button>
  <button data-page="receivables" onclick="showPage('receivables')"><b>$</b>Cobrar</button>
+ <button data-page="cash" onclick="showPage('cash')"><b>▣</b>Caja</button>
+ <button data-page="suppliers" onclick="showPage('suppliers')"><b>♙</b>Prov.</button>
  <button data-page="reports" onclick="showPage('reports')"><b>▥</b>Informes</button>
  <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Más</button>
 </nav>
@@ -176,11 +228,12 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
 <script>
 const KEY='ringomotos_stock_v1';
 let db=loadDB(), cart=[];
+function todaySafe(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadDB(){
  try{
   const d=JSON.parse(localStorage.getItem(KEY))||{};
-  return {products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[]};
- }catch(e){return {products:[],sales:[],receivables:[]}}
+  return {products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[],cashOpening:d.cashOpening||{cash:250000,transfer:250000,date:todaySafe()},cashMovements:Array.isArray(d.cashMovements)?d.cashMovements:[],suppliers:Array.isArray(d.suppliers)?d.suppliers:[],purchases:Array.isArray(d.purchases)?d.purchases:[]};
+ }catch(e){return {products:[],sales:[],receivables:[],stockEntries:[],cashOpening:{cash:250000,transfer:250000,date:todaySafe()},cashMovements:[],suppliers:[],purchases:[]}}
 }
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
 function money(n){return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(Number(n)||0)}
@@ -205,7 +258,7 @@ function showPage(id){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
  if(id==='home')renderHome();if(id==='products'){renderProducts();renderStockEntryForm();renderStockEntryHistory();}if(id==='sale'){renderSaleChoices();renderCart()}
- if(id==='receivables')renderReceivables();if(id==='reports')renderReports();window.scrollTo(0,0)
+ if(id==='receivables')renderReceivables();if(id==='cash')renderCash();if(id==='suppliers')renderSuppliers();if(id==='reports')renderReports();window.scrollTo(0,0)
 }
 function paymentTotals(method,total,cashId,transferId){
  let cash=0,transfer=0;
@@ -374,6 +427,46 @@ function collectPayment(id){
  r.balance=Math.max(0,Number(r.balance)-amount);r.status=r.balance<=0.009?'Pagada':'Parcial';
  saveDB();renderReceivables();renderHome();renderReports();toast('Cobro registrado.')
 }
+function toggleManualMixed(){document.getElementById('manualMixedFields').classList.toggle('hidden',document.getElementById('manualMethod').value!=='Mixto')}
+function togglePurchasePayment(){document.getElementById('purchasePaymentFields').classList.toggle('hidden',Number(document.getElementById('purchasePaid').value||0)<=0)}
+function togglePurchaseMixed(){document.getElementById('purchaseMixedFields').classList.toggle('hidden',document.getElementById('purchaseMethod').value!=='Mixto')}
+function addManualCashMovement(){
+ const type=document.getElementById('manualType').value,desc=document.getElementById('manualDesc').value.trim(),date=document.getElementById('manualDate').value||today(),amount=Number(document.getElementById('manualAmount').value),method=document.getElementById('manualMethod').value;
+ if(!desc||!date||!Number.isFinite(amount)||amount<=0){toast('Completá descripción, fecha e importe.');return}
+ let cash=method==='Efectivo'?amount:0,transfer=method==='Transferencia'?amount:0;
+ if(method==='Mixto'){cash=Number(document.getElementById('manualCash').value);transfer=Number(document.getElementById('manualTransfer').value);if(cash<0||transfer<0||!Number.isFinite(cash)||!Number.isFinite(transfer)||Math.abs(cash+transfer-amount)>.01){toast('Los importes deben sumar el total.');return}}
+ db.cashMovements.unshift({id:uid(),date,type,description:desc,amount,cashAmount:cash,transferAmount:transfer});saveDB();document.getElementById('manualDesc').value='';document.getElementById('manualAmount').value='';document.getElementById('manualCash').value='';document.getElementById('manualTransfer').value='';renderCash();toast('Movimiento de caja guardado.')
+}
+function getCashLedger(){
+ const rows=[];const opening=db.cashOpening||{cash:250000,transfer:250000,date:today()};
+ rows.push({date:opening.date||today(),type:'apertura',description:'Apertura de caja (saldo inicial de prueba)',cashAmount:Number(opening.cash)||0,transferAmount:Number(opening.transfer)||0});
+ (db.sales||[]).forEach(s=>{const c=Number(s.cashAmount)||0,t=Number(s.transferAmount)||0;if(c||t)rows.push({date:s.date,type:'ingreso',description:'Venta '+(s.customer?'a cuenta - '+s.customer:'cobrada'),cashAmount:c,transferAmount:t})});
+ (db.receivables||[]).forEach(r=>(r.payments||[]).forEach(p=>{if(p.note==='Entrega inicial')return;const c=Number(p.cashAmount)||0,t=Number(p.transferAmount)||0;if(c||t)rows.push({date:p.date,type:'ingreso',description:'Cobro cuenta - '+(r.customer||'Cliente'),cashAmount:c,transferAmount:t})}));
+ (db.purchases||[]).forEach(p=>(p.payments||[]).forEach(pay=>{const c=Number(pay.cashAmount)||0,t=Number(pay.transferAmount)||0;if(c||t)rows.push({date:pay.date,type:'egreso',description:'Pago proveedor - '+(p.supplierName||'Proveedor')+' · '+(p.description||'Compra'),cashAmount:c,transferAmount:t})}));
+ (db.cashMovements||[]).forEach(m=>rows.push({...m}));return rows.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+}
+function cashBalances(){let rows=getCashLedger(),cash=0,transfer=0;rows.forEach(r=>{let sign=r.type==='egreso'?-1:1;cash+=sign*(Number(r.cashAmount)||0);transfer+=sign*(Number(r.transferAmount)||0)});return {cash,transfer,total:cash+transfer}}
+function saveCashOpening(){const cash=Number(document.getElementById('openingCash').value),transfer=Number(document.getElementById('openingTransfer').value),date=document.getElementById('openingDate').value||today();if(!Number.isFinite(cash)||!Number.isFinite(transfer)||cash<0||transfer<0){toast('Los saldos iniciales no pueden ser negativos.');return}if(!confirm('Modificar el saldo inicial de Caja? Esto recalculará el saldo disponible, sin borrar movimientos.'))return;db.cashOpening={cash,transfer,date};saveDB();renderCash();toast('Saldo inicial actualizado.')}
+function renderCash(){
+ const op=db.cashOpening||{cash:250000,transfer:250000,date:today()};const oc=document.getElementById('openingCash');if(oc){oc.value=Number(op.cash)||0;document.getElementById('openingTransfer').value=Number(op.transfer)||0;document.getElementById('openingDate').value=op.date||today()}
+ const b=cashBalances();document.getElementById('cashBalance').textContent=money(b.cash);document.getElementById('transferBalance').textContent=money(b.transfer);document.getElementById('totalBalance').textContent=money(b.total);
+ const from=document.getElementById('cashFrom')?.value||'0000-01-01',to=document.getElementById('cashTo')?.value||'9999-12-31';const rows=getCashLedger().filter(r=>r.date>=from&&r.date<=to).slice().reverse();
+ document.getElementById('cashHistory').innerHTML=rows.length?rows.map(r=>{let sign=r.type==='egreso'?-1:1;let c=(Number(r.cashAmount)||0)*sign,t=(Number(r.transferAmount)||0)*sign;return `<div class="product"><div class="between"><b>${esc(r.date)} · ${esc(r.description)}</b><b style="color:${r.type==='egreso'?'#b91c1c':'#15803d'}">${r.type==='egreso'?'-':'+'}${money((Number(r.cashAmount)||0)+(Number(r.transferAmount)||0))}</b></div><div class="small muted">Efectivo: ${money(c)} · Transferencia: ${money(t)}${r.type==='apertura'?' · Saldo inicial ficticio':''}</div></div>`}).join(''):'<div class="empty">No hay movimientos para ese período.</div>';
+}
+function addSupplier(){const name=document.getElementById('supplierName').value.trim(),contact=document.getElementById('supplierContact').value.trim();if(!name){toast('Ingresá el nombre del proveedor.');return}db.suppliers.unshift({id:uid(),name,contact});saveDB();document.getElementById('supplierName').value='';document.getElementById('supplierContact').value='';renderSuppliers();toast('Proveedor guardado.')}
+function renderSuppliers(){
+ const sel=document.getElementById('purchaseSupplier');if(!sel)return;const prev=sel.value;sel.innerHTML=db.suppliers.length?db.suppliers.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''):'<option value="">Primero agregá un proveedor</option>';if(db.suppliers.some(x=>x.id===prev))sel.value=prev;
+ const list=document.getElementById('supplierList');list.innerHTML=db.suppliers.length?db.suppliers.map(s=>{let purchases=db.purchases.filter(p=>p.supplierId===s.id),debt=purchases.reduce((a,p)=>a+Math.max(0,Number(p.balance)||0),0);return `<div class="product"><div class="between"><b>${esc(s.name)}</b><b>Deuda: ${money(debt)}</b></div><div class="small muted">${esc(s.contact||'Sin dato de contacto')} · ${purchases.length} compra(s)</div></div>`}).join(''):'<div class="empty">Todavía no hay proveedores cargados.</div>';
+ const hist=document.getElementById('purchaseHistory');hist.innerHTML=db.purchases.length?db.purchases.slice().reverse().map(p=>`<div class="product"><div class="between"><b>${esc(p.date)} · ${esc(p.supplierName)}</b><span class="tag ${Number(p.balance)<=.009?'good':'low'}">${Number(p.balance)<=.009?'Pagada':'Pendiente'}</span></div><div class="small muted">${esc(p.description)} · Compra: ${money(p.amount)} · Pagado: ${money(p.amount-p.balance)} · Saldo: ${money(p.balance)}</div>${Number(p.balance)>.009?`<button class="primary full" style="margin-top:8px" onclick="paySupplier('${p.id}')">Registrar pago</button>`:''}</div>`).join(''):'<div class="empty">Todavía no hay compras registradas.</div>';
+}
+function addPurchase(){
+ const supplier=db.suppliers.find(x=>x.id===document.getElementById('purchaseSupplier').value),description=document.getElementById('purchaseDesc').value.trim(),date=document.getElementById('purchaseDate').value||today(),amount=Number(document.getElementById('purchaseAmount').value),paid=Number(document.getElementById('purchasePaid').value||0);
+ if(!supplier){toast('Agregá y seleccioná un proveedor.');return}if(!description||!Number.isFinite(amount)||amount<=0||!Number.isFinite(paid)||paid<0||paid>amount){toast('Revisá descripción, importe y pago inicial.');return}
+ let cash=0,transfer=0;if(paid>0){const method=document.getElementById('purchaseMethod').value;if(method==='Efectivo')cash=paid;else if(method==='Transferencia')transfer=paid;else{cash=Number(document.getElementById('purchaseCash').value);transfer=Number(document.getElementById('purchaseTransfer').value);if(!Number.isFinite(cash)||!Number.isFinite(transfer)||cash<0||transfer<0||Math.abs(cash+transfer-paid)>.01){toast('El pago dividido debe sumar el importe pagado.');return}}}
+ if(!confirm('Registrar compra por '+money(amount)+' a '+supplier.name+'?\nPagado ahora: '+money(paid)+'\nDeuda: '+money(amount-paid)))return;
+ db.purchases.push({id:uid(),supplierId:supplier.id,supplierName:supplier.name,description,date,amount,balance:amount-paid,payments:paid>0?[{id:uid(),date,amount:paid,cashAmount:cash,transferAmount:transfer}]:[]});saveDB();document.getElementById('purchaseDesc').value='';document.getElementById('purchaseAmount').value='';document.getElementById('purchasePaid').value='0';document.getElementById('purchaseCash').value='';document.getElementById('purchaseTransfer').value='';togglePurchasePayment();renderSuppliers();renderCash();toast('Compra registrada.')
+}
+function paySupplier(id){const p=db.purchases.find(x=>x.id===id);if(!p||p.balance<=.009)return;let raw=prompt('Saldo pendiente: '+money(p.balance)+'\nIngresá el importe a pagar:');if(raw===null)return;const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>p.balance+.001){toast('Importe de pago inválido.');return}let method=prompt('Forma de pago: Efectivo, Transferencia o Mixto','Efectivo');if(method===null)return;method=method.trim().toLowerCase();let cash=0,transfer=0;if(method==='efectivo')cash=amount;else if(method==='transferencia')transfer=amount;else if(method==='mixto'){let v=prompt('¿Cuánto en efectivo? El resto será transferencia.','0');if(v===null)return;cash=Number(v);transfer=amount-cash;if(!Number.isFinite(cash)||cash<0||transfer<0){toast('Importes mixtos inválidos.');return}}else{toast('Forma de pago no válida.');return}if(!confirm('Confirmar pago de '+money(amount)+'?'))return;p.payments=p.payments||[];p.payments.push({id:uid(),date:today(),amount,cashAmount:cash,transferAmount:transfer});p.balance=Math.max(0,p.balance-amount);saveDB();renderSuppliers();renderCash();toast('Pago registrado y descontado de Caja.')}
 function renderReports(){
  let from=document.getElementById('dateFrom').value||'0000-01-01',to=document.getElementById('dateTo').value||'9999-12-31';
  let arr=db.sales.filter(s=>s.date>=from&&s.date<=to),sum=arr.reduce((a,s)=>a+(Number(s.total)||0),0);
@@ -414,16 +507,16 @@ function exportArticleReport(){
  a.href=url;a.download='ventas-por-articulo-'+from+'-a-'+to+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Informe descargado para abrir en Excel.')
 }
 function backup(){
- let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:2,exportedAt:new Date().toISOString(),products:db.products,sales:db.sales,receivables:db.receivables,stockEntries:db.stockEntries},null,2)],{type:'application/json'});
+ let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:2,exportedAt:new Date().toISOString(),products:db.products,sales:db.sales,receivables:db.receivables,stockEntries:db.stockEntries,cashOpening:db.cashOpening,cashMovements:db.cashMovements,suppliers:db.suppliers,purchases:db.purchases},null,2)],{type:'application/json'});
  let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-ringomotos-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia de seguridad descargada')
 }
 function restoreBackup(e){
  let f=e.target.files[0];if(!f)return;let r=new FileReader();
- r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos, ventas y cuentas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales,receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[]};saveDB();renderHome();renderProducts();renderStockEntryForm();renderStockEntryHistory();renderReceivables();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};
+ r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos, ventas y cuentas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales,receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[],cashOpening:d.cashOpening||{cash:250000,transfer:250000,date:today()},cashMovements:Array.isArray(d.cashMovements)?d.cashMovements:[],suppliers:Array.isArray(d.suppliers)?d.suppliers:[],purchases:Array.isArray(d.purchases)?d.purchases:[]};saveDB();renderHome();renderProducts();renderStockEntryForm();renderStockEntryHistory();renderReceivables();renderReports();renderCash();renderSuppliers();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};
  r.readAsText(f)
 }
-document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();
-renderHome();renderProducts();renderStockEntryForm();renderStockEntryHistory();renderReports();renderReceivables();
+document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();document.getElementById('manualDate').value=today();document.getElementById('purchaseDate').value=today();
+renderHome();renderProducts();renderStockEntryForm();renderStockEntryHistory();renderReports();renderReceivables();renderCash();renderSuppliers();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js').catch(error=>console.error('Error al registrar:',error))})}
 </script>
 </body></html>
