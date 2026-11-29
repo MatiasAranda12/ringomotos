@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b91c1c">
- <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>RingoMotos Stock</title>
 <style>
 :root{--red:#b91c1c;--red2:#991b1b;--bg:#f4f5f7;--card:#fff;--ink:#171717;--muted:#6b7280;--line:#e5e7eb;--green:#15803d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:88px}
 header{background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
 .brand{font-size:12px;letter-spacing:2px;font-weight:800;opacity:.85}.headrow{display:flex;align-items:center;justify-content:space-between}.headrow h1{font-size:22px;margin:3px 0 0}.pill{font-size:11px;background:#ffffff24;padding:5px 9px;border-radius:99px}
 main{max-width:760px;margin:auto;padding:14px}.page{display:none}.page.active{display:block}
@@ -20,21 +20,20 @@ h2{font-size:19px;margin:8px 0 12px}.muted{color:var(--muted)}.small{font-size:1
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 button,.btn{border:0;border-radius:12px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}
 .primary{background:var(--red);color:white}.primary:active{background:var(--red2)}.secondary{background:#fee2e2;color:#991b1b}.neutral{background:#f3f4f6;color:#222}.danger{background:#fee2e2;color:#991b1b}.full{width:100%}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:8}
-nav button{background:transparent;color:#6b7280;padding:7px 2px;font-size:11px;border-radius:9px}nav button b{display:block;font-size:19px;margin-bottom:2px}nav button.active{color:var(--red);background:#fef2f2}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:8}
+nav button{background:transparent;color:#6b7280;padding:6px 1px;font-size:10px;border-radius:9px;min-width:0}nav button b{display:block;font-size:18px;margin-bottom:2px}nav button.active{color:var(--red);background:#fef2f2}
 input,select{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:white;font:15px system-ui;outline:none}
 input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 2px #b91c1c18}
 label{display:block;font-size:12px;font-weight:700;color:#4b5563;margin:10px 0 5px}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .product,.saleitem{padding:12px 0;border-bottom:1px solid var(--line)}.product:last-child,.saleitem:last-child{border-bottom:0}
-.productname{font-weight:700}.tag{font-size:11px;border-radius:99px;padding:4px 8px;background:#f3f4f6;color:#4b5563}.low{background:#fff7ed;color:#c2410c}
+.productname{font-weight:700}.tag{font-size:11px;border-radius:99px;padding:4px 8px;background:#f3f4f6;color:#4b5563}.low{background:#fff7ed;color:#c2410c}.good{background:#dcfce7;color:#166534}
 .empty{text-align:center;padding:28px 12px;color:var(--muted)}.total{font-size:24px;font-weight:800}
 .qty{width:74px;padding:8px;text-align:center}.inlinebtn{padding:8px 10px;font-size:12px}
 .notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:11px;font-size:12px;margin:12px 0}
-hr{border:0;border-top:1px solid var(--line);margin:13px 0}
-.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!important}
 .modal{position:fixed;inset:0;background:#0008;z-index:20;display:none;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{background:white;border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:600px;max-height:90vh;overflow:auto}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#171717;color:white;padding:10px 16px;border-radius:99px;z-index:30;font-size:13px;display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#171717;color:white;padding:10px 16px;border-radius:99px;z-index:30;font-size:13px;display:none}
 @media(min-width:650px){main{padding:22px}.modal{align-items:center}.sheet{border-radius:18px}}
 </style>
 </head>
@@ -45,12 +44,13 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  <h2>Resumen de hoy</h2>
  <div class="grid">
   <div class="stat red"><div class="label">Ventas de hoy</div><strong id="todayTotal">$0</strong></div>
-  <div class="stat green"><div class="label">Efectivo</div><strong id="todayCash">$0</strong></div>
-  <div class="stat"><div class="label">Transferencias</div><strong id="todayTransfer">$0</strong></div>
+  <div class="stat green"><div class="label">Efectivo recibido</div><strong id="todayCash">$0</strong></div>
+  <div class="stat"><div class="label">Transferencias recibidas</div><strong id="todayTransfer">$0</strong></div>
+  <div class="stat"><div class="label">Pendiente por cobrar</div><strong id="todayDue">$0</strong></div>
  </div>
  <div class="actions"><button class="primary" onclick="showPage('sale')">＋ Nueva venta</button><button class="secondary" onclick="openProduct()">＋ Agregar producto</button></div>
  <div class="card" style="margin-top:14px"><div class="between"><b>Stock bajo</b><span class="tag low" id="lowCount">0 artículos</span></div><div id="lowList" class="small muted" style="margin-top:8px">No hay alertas.</div></div>
- <div class="notice">Tus datos se guardan en este navegador y en este celular. Hacé una copia de seguridad periódicamente desde Informes.</div>
+ <div class="notice">Los datos se guardan en este navegador y dispositivo. Hacé copias de seguridad periódicamente desde Informes.</div>
 </section>
 
 <section id="products" class="page">
@@ -70,21 +70,41 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <div id="cartList" class="muted small" style="margin-top:8px">Todavía no agregaste productos.</div>
   <hr><div class="between"><b>Total</b><span class="total" id="cartTotal">$0</span></div>
   <label>Forma de pago</label>
-<select id="payment" onchange="toggleMixedPayment()">
-  <option value="Efectivo">Efectivo</option>
-  <option value="Transferencia">Transferencia</option>
-  <option value="Mixto">Efectivo + Transferencia</option>
-</select>
-
-<div id="mixedPaymentFields" class="hidden">
-  <label>Importe en efectivo ($)</label>
-  <input id="cashAmount" type="number" min="0" step="0.01" placeholder="0">
-
-  <label>Importe por transferencia ($)</label>
-  <input id="transferAmount" type="number" min="0" step="0.01" placeholder="0">
-</div>
+  <select id="payment" onchange="togglePaymentFields()">
+   <option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option><option value="Mixto">Efectivo + Transferencia</option><option value="Credito">Cuenta por cobrar</option>
+  </select>
+  <div id="mixedPaymentFields" class="hidden">
+   <label>Importe en efectivo ($)</label><input id="cashAmount" type="number" min="0" step="0.01" placeholder="0">
+   <label>Importe por transferencia ($)</label><input id="transferAmount" type="number" min="0" step="0.01" placeholder="0">
+  </div>
+  <div id="creditFields" class="hidden">
+   <hr><b>Datos de la cuenta por cobrar</b>
+   <label>Nombre del cliente *</label><input id="creditCustomer" placeholder="Nombre y apellido">
+   <label>Fecha de vencimiento *</label><input id="creditDueDate" type="date">
+   <label>Entrega inicial ($) — opcional</label><input id="creditInitial" type="number" min="0" step="0.01" placeholder="0" oninput="toggleInitialPayment()">
+   <div id="initialPaymentFields" class="hidden">
+    <label>Forma de la entrega inicial</label>
+    <select id="initialPayment"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option><option value="Mixto">Efectivo + Transferencia</option></select>
+    <div id="initialMixedFields" class="hidden">
+     <label>Inicial en efectivo ($)</label><input id="initialCash" type="number" min="0" step="0.01" placeholder="0">
+     <label>Inicial por transferencia ($)</label><input id="initialTransfer" type="number" min="0" step="0.01" placeholder="0">
+    </div>
+   </div>
+   <div class="notice">El stock se descuenta al confirmar la venta. El saldo restante queda registrado en Cuentas por cobrar.</div>
+  </div>
   <button class="primary full" style="margin-top:14px" onclick="confirmSale()">Confirmar venta y descontar stock</button>
  </div>
+</section>
+
+<section id="receivables" class="page">
+ <h2>Cuentas por cobrar</h2>
+ <div class="grid">
+  <div class="stat red"><div class="label">Saldo pendiente total</div><strong id="receivableTotal">$0</strong></div>
+  <div class="stat"><div class="label">Cuentas abiertas</div><strong id="receivableCount">0</strong></div>
+ </div>
+ <input id="searchReceivable" placeholder="Buscar por cliente…" oninput="renderReceivables()" style="margin-top:12px">
+ <div id="receivableList" class="card" style="margin-top:12px"></div>
+ <div class="notice">Los cobros parciales se guardan como movimientos independientes. Una cuenta se cierra automáticamente cuando el saldo llega a cero.</div>
 </section>
 
 <section id="reports" class="page">
@@ -95,33 +115,33 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <div class="grid" style="margin-top:12px">
    <div class="stat red"><div class="label">Total vendido</div><strong id="rTotal">$0</strong></div>
    <div class="stat"><div class="label">Cantidad de ventas</div><strong id="rCount">0</strong></div>
-   <div class="stat green"><div class="label">Efectivo</div><strong id="rCash">$0</strong></div>
-   <div class="stat"><div class="label">Transferencias</div><strong id="rTransfer">$0</strong></div>
+   <div class="stat green"><div class="label">Efectivo recibido</div><strong id="rCash">$0</strong></div>
+   <div class="stat"><div class="label">Transferencias recibidas</div><strong id="rTransfer">$0</strong></div>
   </div>
  </div>
- <h2 style="margin-top:18px">Historial</h2><div class="card" id="history"></div>
+ <h2 style="margin-top:18px">Historial de ventas</h2><div class="card" id="history"></div>
+ <h2 style="margin-top:18px">Movimientos de cobros</h2><div class="card" id="collectionHistory"></div>
  <h2 style="margin-top:18px">Respaldo de datos</h2>
  <div class="card">
-  <p class="small muted">Exportá un archivo con tus productos y ventas. Guardalo en un lugar seguro. Si cambiás de celular o navegador, podés importar ese archivo.</p>
+  <p class="small muted">Exportá productos, ventas, cuentas por cobrar y cobros. Guardá el archivo en un lugar seguro.</p>
   <button class="primary full" onclick="backup()">Descargar copia de seguridad</button>
   <label class="btn neutral full" style="display:block;text-align:center;margin-top:9px">Restaurar copia de seguridad<input type="file" accept="application/json,.json" onchange="restoreBackup(event)" style="display:none"></label>
  </div>
 </section>
 
 <section id="settings" class="page">
- <h2>Configuración</h2>
- <div class="card">
-  <b>RingoMotos Stock</b><p class="small muted">Versión inicial · Uso local en un solo dispositivo.</p>
-  <hr>
-  <p class="small">Los precios se registran en pesos argentinos. Cada venta confirmada descuenta automáticamente las cantidades del inventario.</p>
+ <h2>Configuración</h2><div class="card">
+  <b>RingoMotos Stock</b><p class="small muted">Versión con pagos mixtos y cuentas por cobrar.</p><hr>
+  <p class="small">Los datos se guardan localmente en este dispositivo. Para pasar la información a otro equipo, usá el respaldo manual.</p>
   <button class="neutral full" onclick="showPage('reports')">Ir a informes y respaldo</button>
  </div>
 </section>
 </main>
 <nav>
  <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Inicio</button>
- <button data-page="products" onclick="showPage('products')"><b>▤</b>Productos</button>
+ <button data-page="products" onclick="showPage('products')"><b>▤</b>Stock</button>
  <button data-page="sale" onclick="showPage('sale')"><b>＋</b>Venta</button>
+ <button data-page="receivables" onclick="showPage('receivables')"><b>$</b>Cobrar</button>
  <button data-page="reports" onclick="showPage('reports')"><b>▥</b>Informes</button>
  <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Más</button>
 </nav>
@@ -138,184 +158,180 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 <script>
 const KEY='ringomotos_stock_v1';
 let db=loadDB(), cart=[];
-function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{products:[],sales:[]}}catch(e){return {products:[],sales:[]}}}
-function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function loadDB(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY))||{};
+  return {products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[]};
+ }catch(e){return {products:[],sales:[],receivables:[]}}
+}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
 function money(n){return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(Number(n)||0)}
 function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(s){
-  let t=document.getElementById('toast');
-  t.textContent=s;
-  t.style.display='block';
-  setTimeout(()=>t.style.display='none',2300);
+function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function togglePaymentFields(){
+ const v=document.getElementById('payment').value;
+ document.getElementById('mixedPaymentFields').classList.toggle('hidden',v!=='Mixto');
+ document.getElementById('creditFields').classList.toggle('hidden',v!=='Credito');
+ if(v!=='Mixto'){document.getElementById('cashAmount').value='';document.getElementById('transferAmount').value=''}
 }
-
-function toggleMixedPayment(){
-  const mixed = document.getElementById('payment').value === 'Mixto';
-  document.getElementById('mixedPaymentFields').classList.toggle('hidden', !mixed);
-  if (!mixed) {
-    document.getElementById('cashAmount').value = '';
-    document.getElementById('transferAmount').value = '';
-  }
+function toggleInitialPayment(){
+ const amount=Number(document.getElementById('creditInitial').value||0);
+ document.getElementById('initialPaymentFields').classList.toggle('hidden',amount<=0);
 }
-function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='home')renderHome();if(id==='products')renderProducts();if(id==='sale'){renderSaleChoices();renderCart()}if(id==='reports')renderReports();window.scrollTo(0,0)}
+document.getElementById('initialPayment').addEventListener('change',e=>{
+ document.getElementById('initialMixedFields').classList.toggle('hidden',e.target.value!=='Mixto');
+});
+function showPage(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+ if(id==='home')renderHome();if(id==='products')renderProducts();if(id==='sale'){renderSaleChoices();renderCart()}
+ if(id==='receivables')renderReceivables();if(id==='reports')renderReports();window.scrollTo(0,0)
+}
+function paymentTotals(method,total,cashId,transferId){
+ let cash=0,transfer=0;
+ if(method==='Efectivo')cash=total;
+ else if(method==='Transferencia')transfer=total;
+ else{
+  cash=Number(document.getElementById(cashId).value);
+  transfer=Number(document.getElementById(transferId).value);
+  if(!Number.isFinite(cash)||!Number.isFinite(transfer)||cash<0||transfer<0||Math.abs(cash+transfer-total)>0.01)return null;
+ }
+ return {cash,transfer}
+}
 function renderHome(){
-  let s=db.sales.filter(x=>x.date===today());
-  let total=s.reduce((a,x)=>a+x.total,0);
-
-  let cash=s.reduce((a,x)=>
-    a+(Number.isFinite(x.cashAmount)?x.cashAmount:(x.payment==='Efectivo'?x.total:0)),0);
-
-  let transfer=s.reduce((a,x)=>
-    a+(Number.isFinite(x.transferAmount)?x.transferAmount:(x.payment==='Transferencia'?x.total:0)),0);
-
-  document.getElementById('todayTotal').textContent=money(total);
-  document.getElementById('todayCash').textContent=money(cash);
-  document.getElementById('todayTransfer').textContent=money(transfer);
-
-  let low=db.products.filter(p=>Number(p.stock)<=Number(p.min));
-  document.getElementById('lowCount').textContent=low.length+' artículos';
-
-  document.getElementById('lowList').innerHTML=low.length
-    ?low.map(p=>`<div class="between" style="padding:5px 0"><span>${esc(p.name)}</span><b>${p.stock} u.</b></div>`).join('')
-    :'No hay alertas.';
+ let sales=db.sales.filter(x=>x.date===today());
+ let total=sales.reduce((a,x)=>a+(Number(x.total)||0),0);
+ let cash=sales.reduce((a,x)=>a+(Number(x.cashAmount)||0),0);
+ let transfer=sales.reduce((a,x)=>a+(Number(x.transferAmount)||0),0);
+ db.receivables.forEach(r=>(r.payments||[]).filter(p=>p.date===today()).forEach(p=>{cash+=Number(p.cashAmount)||0;transfer+=Number(p.transferAmount)||0}));
+ let due=db.receivables.reduce((a,r)=>a+Math.max(0,Number(r.balance)||0),0);
+ document.getElementById('todayTotal').textContent=money(total);
+ document.getElementById('todayCash').textContent=money(cash);
+ document.getElementById('todayTransfer').textContent=money(transfer);
+ document.getElementById('todayDue').textContent=money(due);
+ let low=db.products.filter(p=>Number(p.stock)<=Number(p.min));
+ document.getElementById('lowCount').textContent=low.length+' artículos';
+ document.getElementById('lowList').innerHTML=low.length?low.map(p=>`<div class="between" style="padding:5px 0"><span>${esc(p.name)}</span><b>${p.stock} u.</b></div>`).join(''):'No hay alertas.'
 }
-function renderProducts(){let q=(document.getElementById('searchProduct')?.value||'').toLowerCase();let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));let el=document.getElementById('productList');el.innerHTML=arr.length?arr.map(p=>`<div class="product"><div class="between"><div style="min-width:0"><div class="productname">${esc(p.name)}</div><div class="small muted">${esc(p.code||'Sin código')} · Venta: ${money(p.price)}</div><div class="small ${p.stock<=p.min?'low':''}">Stock disponible: <b>${p.stock}</b> ${p.stock<=p.min?'<span class="tag low">Stock bajo</span>':''}</div><div class="row" style="margin-top:8px;max-width:190px"><button class="neutral inlinebtn" onclick="adjustStock('${p.id}',-1)">−</button><button class="neutral inlinebtn" onclick="adjustStock('${p.id}',1)">＋</button><span class="small muted">Modificar stock</span></div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="neutral inlinebtn" onclick="openProduct('${p.id}')">Editar</button><button class="danger inlinebtn" onclick="deleteProduct('${p.id}')">Eliminar</button></div></div></div>`).join(''):'<div class="empty">Todavía no hay productos. Tocá “Agregar” para cargar el primero.</div>'}
+function renderProducts(){
+ let q=(document.getElementById('searchProduct')?.value||'').toLowerCase();
+ let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));let el=document.getElementById('productList');
+ el.innerHTML=arr.length?arr.map(p=>`<div class="product"><div class="between"><div style="min-width:0"><div class="productname">${esc(p.name)}</div><div class="small muted">${esc(p.code||'Sin código')} · Venta: ${money(p.price)}</div><div class="small ${p.stock<=p.min?'low':''}">Stock disponible: <b>${p.stock}</b> ${p.stock<=p.min?'<span class="tag low">Stock bajo</span>':''}</div><div class="row" style="margin-top:8px;max-width:190px"><button class="neutral inlinebtn" onclick="adjustStock('${p.id}',-1)">−</button><button class="neutral inlinebtn" onclick="adjustStock('${p.id}',1)">＋</button><span class="small muted">Modificar stock</span></div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="neutral inlinebtn" onclick="openProduct('${p.id}')">Editar</button><button class="danger inlinebtn" onclick="deleteProduct('${p.id}')">Eliminar</button></div></div></div>`).join(''):'<div class="empty">Todavía no hay productos. Tocá “Agregar” para cargar el primero.</div>'
+}
 function adjustStock(id,delta){let p=db.products.find(x=>x.id===id);if(!p)return;if(Number(p.stock)+delta<0){toast('El stock no puede quedar negativo.');return}p.stock=Number(p.stock)+delta;saveDB();renderProducts();renderHome();toast('Stock actualizado: '+p.name+' ('+p.stock+')')}
 function openProduct(id){let p=db.products.find(x=>x.id===id);document.getElementById('modalTitle').textContent=p?'Editar producto':'Agregar producto';document.getElementById('pId').value=p?.id||'';document.getElementById('pCode').value=p?.code||'';document.getElementById('pName').value=p?.name||'';document.getElementById('pCost').value=p?.cost??'';document.getElementById('pPrice').value=p?.price??'';document.getElementById('pStock').value=p?.stock??'';document.getElementById('pMin').value=p?.min??2;document.getElementById('productModal').classList.add('show')}
 function closeProduct(){document.getElementById('productModal').classList.remove('show')}
-function saveProduct(){let id=document.getElementById('pId').value,name=document.getElementById('pName').value.trim(),code=document.getElementById('pCode').value.trim(),cost=Number(document.getElementById('pCost').value||0),price=Number(document.getElementById('pPrice').value),stock=Number(document.getElementById('pStock').value),min=Number(document.getElementById('pMin').value||0);if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||!Number.isInteger(min)||min<0){toast('Revisá nombre, precio y cantidades.');return}if(code&&db.products.some(p=>p.code.toLowerCase()===code.toLowerCase()&&p.id!==id)){toast('Ese código ya existe.');return}if(id){let p=db.products.find(x=>x.id===id);Object.assign(p,{name,code,cost,price,stock,min})}else db.products.push({id:crypto.randomUUID(),name,code,cost,price,stock,min});saveDB();closeProduct();renderProducts();renderHome();toast('Producto guardado')}
-function deleteProduct(id){let p=db.products.find(x=>x.id===id);if(!confirm('¿Eliminar '+p.name+' del catálogo? Las ventas anteriores se conservan.'))return;db.products=db.products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);saveDB();renderProducts();toast('Producto eliminado')}
+function saveProduct(){
+ let id=document.getElementById('pId').value,name=document.getElementById('pName').value.trim(),code=document.getElementById('pCode').value.trim(),cost=Number(document.getElementById('pCost').value||0),price=Number(document.getElementById('pPrice').value),stock=Number(document.getElementById('pStock').value),min=Number(document.getElementById('pMin').value||0);
+ if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||!Number.isInteger(min)||min<0){toast('Revisá nombre, precio y cantidades.');return}
+ if(code&&db.products.some(p=>(p.code||'').toLowerCase()===code.toLowerCase()&&p.id!==id)){toast('Ese código ya existe.');return}
+ if(id){let p=db.products.find(x=>x.id===id);if(p)Object.assign(p,{name,code,cost,price,stock,min})}
+ else db.products.push({id:uid(),name,code,cost,price,stock,min});
+ saveDB();closeProduct();renderProducts();renderHome();toast('Producto guardado')
+}
+function deleteProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;if(!confirm('¿Eliminar '+p.name+' del catálogo? Las ventas anteriores se conservan.'))return;db.products=db.products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);saveDB();renderProducts();toast('Producto eliminado')}
 function renderSaleChoices(){let q=(document.getElementById('saleSearch')?.value||'').toLowerCase();let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)&&p.stock>0);document.getElementById('saleChoices').innerHTML=arr.length?arr.map(p=>`<div class="between" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.name)}</b><div class="small muted">${money(p.price)} · Stock ${p.stock}</div></div><button class="secondary inlinebtn" onclick="addCart('${p.id}')">Agregar</button></div>`).join(''):'<div class="small muted" style="padding:12px 0">No hay productos disponibles para esa búsqueda.</div>'}
 function addCart(id){let p=db.products.find(x=>x.id===id),c=cart.find(x=>x.id===id);if(!p)return;if(c){if(c.qty>=p.stock){toast('No hay más unidades disponibles.');return}c.qty++}else cart.push({id,qty:1});renderCart()}
 function changeQty(id,delta){let c=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);if(!c||!p)return;c.qty+=delta;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);else if(c.qty>p.stock){c.qty=p.stock;toast('No alcanza el stock disponible.')}renderCart()}
-function renderCart(){let el=document.getElementById('cartList');el.innerHTML=cart.length?cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return p?`<div class="saleitem"><div class="between"><div><b>${esc(p.name)}</b><div class="small muted">${money(p.price)} c/u</div></div><div class="row" style="flex:0 0 auto"><button class="neutral inlinebtn" onclick="changeQty('${p.id}',-1)">−</button><b>${c.qty}</b><button class="neutral inlinebtn" onclick="changeQty('${p.id}',1)">＋</button></div></div><div class="small muted" style="text-align:right">${money(p.price*c.qty)}</div></div>`:''}).join(''):'<div class="empty">Todavía no agregaste productos.</div>';let total=cart.reduce((a,c)=>{let p=db.products.find(x=>x.id===c.id);return a+(p?p.price*c.qty:0)},0);document.getElementById('cartTotal').textContent=money(total);document.getElementById('cartCount').textContent=cart.reduce((a,c)=>a+c.qty,0)+' unidades'}
+function cartTotal(){return cart.reduce((a,c)=>{let p=db.products.find(x=>x.id===c.id);return a+(p?p.price*c.qty:0)},0)}
+function renderCart(){
+ let el=document.getElementById('cartList');
+ el.innerHTML=cart.length?cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return p?`<div class="saleitem"><div class="between"><div><b>${esc(p.name)}</b><div class="small muted">${money(p.price)} c/u</div></div><div class="row" style="flex:0 0 auto"><button class="neutral inlinebtn" onclick="changeQty('${p.id}',-1)">−</button><b>${c.qty}</b><button class="neutral inlinebtn" onclick="changeQty('${p.id}',1)">＋</button></div></div><div class="small muted" style="text-align:right">${money(p.price*c.qty)}</div></div>`:''}).join(''):'<div class="empty">Todavía no agregaste productos.</div>';
+ document.getElementById('cartTotal').textContent=money(cartTotal());document.getElementById('cartCount').textContent=cart.reduce((a,c)=>a+c.qty,0)+' unidades'
+}
 function confirmSale(){
-  if(!cart.length){
-    toast('Agregá al menos un producto.');
-    return;
+ if(!cart.length){toast('Agregá al menos un producto.');return}
+ for(let c of cart){let p=db.products.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('Stock insuficiente. Revisá el carrito.');return}}
+ let items=cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return{id:p.id,name:p.name,code:p.code,qty:c.qty,price:p.price,cost:p.cost||0,subtotal:p.price*c.qty}});
+ let total=items.reduce((a,x)=>a+x.subtotal,0),payment=document.getElementById('payment').value;
+ let cashAmount=0,transferAmount=0,receivable=null;
+ if(payment==='Efectivo')cashAmount=total;
+ else if(payment==='Transferencia')transferAmount=total;
+ else if(payment==='Mixto'){
+  let t=paymentTotals('Mixto',total,'cashAmount','transferAmount');if(!t){toast('Los importes deben sumar exactamente el total.');return}cashAmount=t.cash;transferAmount=t.transfer;
+ }else{
+  let customer=document.getElementById('creditCustomer').value.trim(),dueDate=document.getElementById('creditDueDate').value,initial=Number(document.getElementById('creditInitial').value||0);
+  if(!customer){toast('Ingresá el nombre del cliente.');return}
+  if(!dueDate){toast('Elegí la fecha de vencimiento.');return}
+  if(!Number.isFinite(initial)||initial<0||initial>total){toast('La entrega inicial no puede superar el total.');return}
+  if(initial>0){
+   let method=document.getElementById('initialPayment').value;
+   if(method==='Efectivo')cashAmount=initial;
+   else if(method==='Transferencia')transferAmount=initial;
+   else{let t=paymentTotals('Mixto',initial,'initialCash','initialTransfer');if(!t){toast('Los importes de la entrega inicial deben sumar ese importe.');return}cashAmount=t.cash;transferAmount=t.transfer}
   }
-
-  for(let c of cart){
-    let p=db.products.find(x=>x.id===c.id);
-    if(!p||p.stock<c.qty){
-      toast('Stock insuficiente. Revisá el carrito.');
-      return;
-    }
-  }
-
-  let items=cart.map(c=>{
-    let p=db.products.find(x=>x.id===c.id);
-    return {
-      id:p.id,
-      name:p.name,
-      code:p.code,
-      qty:c.qty,
-      price:p.price,
-      cost:p.cost||0,
-      subtotal:p.price*c.qty
-    };
-  });
-
-  let total=items.reduce((a,x)=>a+x.subtotal,0);
-  let payment=document.getElementById('payment').value;
-  let cashAmount=0;
-  let transferAmount=0;
-
-  if(payment==='Efectivo'){
-    cashAmount=total;
-  }else if(payment==='Transferencia'){
-    transferAmount=total;
-  }else{
-    cashAmount=Number(document.getElementById('cashAmount').value);
-    transferAmount=Number(document.getElementById('transferAmount').value);
-
-    if(!Number.isFinite(cashAmount)||!Number.isFinite(transferAmount)||
-       cashAmount<0||transferAmount<0||
-       Math.abs(cashAmount+transferAmount-total)>0.01){
-      toast('Los importes deben sumar exactamente el total.');
-      return;
-    }
-  }
-
-  if(!confirm('Confirmar venta por '+money(total)+'?'))return;
-
-  items.forEach(i=>{
-    db.products.find(p=>p.id===i.id).stock-=i.qty;
-  });
-
-  db.sales.unshift({
-    id:crypto.randomUUID(),
-    date:today(),
-    time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),
-    payment,
-    cashAmount,
-    transferAmount,
-    total,
-    items
-  });
-
-  cart=[];
-  saveDB();
-  renderCart();
-  renderSaleChoices();
-  renderHome();
-  toast('Venta registrada y stock actualizado.');
+  receivable={id:uid(),customer,dueDate,originalTotal:total,initialPaid:initial,balance:Math.max(0,total-initial),status:total-initial<=0?'Pagada':(initial>0?'Parcial':'Pendiente'),payments:initial>0?[{id:uid(),date:today(),time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),amount:initial,cashAmount,transferAmount,note:'Entrega inicial'}]:[],saleId:null,createdAt:today()};
+ }
+ if(!confirm('Confirmar venta por '+money(total)+'?'+(receivable?'\nSaldo a cobrar: '+money(receivable.balance):'')))return;
+ items.forEach(i=>{let p=db.products.find(p=>p.id===i.id);p.stock-=i.qty});
+ let sale={id:uid(),date:today(),time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),payment,cashAmount,transferAmount,total,items,customer:receivable?.customer||null};
+ if(receivable){receivable.saleId=sale.id;db.receivables.unshift(receivable)}
+ db.sales.unshift(sale);cart=[];saveDB();renderCart();renderSaleChoices();renderHome();toast(receivable?'Venta a cuenta registrada.':'Venta registrada y stock actualizado.');
+ document.getElementById('creditCustomer').value='';document.getElementById('creditDueDate').value='';document.getElementById('creditInitial').value='';document.getElementById('payment').value='Efectivo';togglePaymentFields();toggleInitialPayment();
+}
+function renderReceivables(){
+ let q=(document.getElementById('searchReceivable')?.value||'').toLowerCase();
+ let open=db.receivables.filter(r=>Number(r.balance)>0.009);
+ let total=open.reduce((a,r)=>a+Number(r.balance),0);
+ document.getElementById('receivableTotal').textContent=money(total);document.getElementById('receivableCount').textContent=open.length;
+ let arr=db.receivables.filter(r=>(r.customer||'').toLowerCase().includes(q));
+ document.getElementById('receivableList').innerHTML=arr.length?arr.map(r=>{
+  let overdue=Number(r.balance)>0.009&&r.dueDate<today(),status=Number(r.balance)<=0.009?'Pagada':(overdue?'Vencida':r.status||'Pendiente');
+  let payments=(r.payments||[]).slice().reverse();
+  return `<div class="product">
+   <div class="between"><b>${esc(r.customer)}</b><span class="tag ${status==='Pagada'?'good':status==='Vencida'?'low':''}">${status}</span></div>
+   <div class="small muted">Vence: ${esc(r.dueDate||'Sin fecha')} · Venta: ${esc(r.createdAt||'')}</div>
+   <div class="between" style="margin-top:7px"><span class="small muted">Total: ${money(r.originalTotal)}</span><b>Saldo: ${money(r.balance)}</b></div>
+   <div class="small muted">Entregado: ${money(r.initialPaid||0)}</div>
+   ${payments.length?`<details style="margin-top:8px"><summary class="small">Ver ${payments.length} movimiento(s) de cobro</summary>${payments.map(p=>`<div class="small muted" style="padding:5px 0;border-top:1px solid var(--line)">${esc(p.date)} · ${money(p.amount)} — Efectivo ${money(p.cashAmount)} / Transferencia ${money(p.transferAmount)}${p.note?' · '+esc(p.note):''}</div>`).join('')}</details>`:''}
+   ${Number(r.balance)>0.009?`<button class="primary full" style="margin-top:9px" onclick="collectPayment('${r.id}')">＋ Registrar cobro</button>`:''}
+  </div>`
+ }).join(''):'<div class="empty">No hay cuentas por cobrar para mostrar.</div>'
+}
+function collectPayment(id){
+ let r=db.receivables.find(x=>x.id===id);if(!r||r.balance<=0.009)return;
+ let raw=prompt('Saldo pendiente: '+money(r.balance)+'\n\nIngresá el importe que entrega el cliente:');
+ if(raw===null)return;let amount=Number(raw);
+ if(!Number.isFinite(amount)||amount<=0||amount>r.balance+0.001){toast('Ingresá un importe válido que no supere el saldo.');return}
+ let method=prompt('Forma de cobro: escribí Efectivo, Transferencia o Mixto','Efectivo');
+ if(method===null)return;method=method.trim().toLowerCase();
+ let cashAmount=0,transferAmount=0;
+ if(method==='efectivo')cashAmount=amount;
+ else if(method==='transferencia')transferAmount=amount;
+ else if(method==='mixto'){
+  let rawCash=prompt('¿Cuánto entrega en efectivo? El resto será por transferencia. Total del cobro: '+money(amount),'0');
+  if(rawCash===null)return;cashAmount=Number(rawCash);transferAmount=amount-cashAmount;
+  if(!Number.isFinite(cashAmount)||cashAmount<0||transferAmount<0){toast('Revisá los importes del cobro mixto.');return}
+ }else{toast('Elegí Efectivo, Transferencia o Mixto.');return}
+ if(!confirm('Registrar cobro de '+money(amount)+'?\nEfectivo: '+money(cashAmount)+'\nTransferencia: '+money(transferAmount)))return;
+ r.payments=r.payments||[];r.payments.push({id:uid(),date:today(),time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),amount,cashAmount,transferAmount,note:'Cobro'});
+ r.balance=Math.max(0,Number(r.balance)-amount);r.status=r.balance<=0.009?'Pagada':'Parcial';
+ saveDB();renderReceivables();renderHome();renderReports();toast('Cobro registrado.')
 }
 function renderReports(){
-  let from=document.getElementById('dateFrom').value||'0000-01-01';
-  let to=document.getElementById('dateTo').value||'9999-12-31';
-  let arr=db.sales.filter(s=>s.date>=from&&s.date<=to);
-
-  let sum=arr.reduce((a,s)=>a+s.total,0);
-
-  let cash=arr.reduce((a,s)=>
-    a+(Number.isFinite(s.cashAmount)?s.cashAmount:
-    (s.payment==='Efectivo'?s.total:0)),0);
-
-  let trans=arr.reduce((a,s)=>
-    a+(Number.isFinite(s.transferAmount)?s.transferAmount:
-    (s.payment==='Transferencia'?s.total:0)),0);
-
-  document.getElementById('rTotal').textContent=money(sum);
-  document.getElementById('rCount').textContent=arr.length;
-  document.getElementById('rCash').textContent=money(cash);
-  document.getElementById('rTransfer').textContent=money(trans);
-
-  document.getElementById('history').innerHTML=arr.length
-    ?arr.map(s=>{
-      let efectivo=Number.isFinite(s.cashAmount)?s.cashAmount:
-        (s.payment==='Efectivo'?s.total:0);
-      let transferencia=Number.isFinite(s.transferAmount)?s.transferAmount:
-        (s.payment==='Transferencia'?s.total:0);
-
-      return `<div class="product">
-        <div class="between">
-          <b>${s.date} · ${s.time}</b>
-          <b>${money(s.total)}</b>
-        </div>
-        <div class="small muted">
-          Efectivo: ${money(efectivo)} · Transferencia: ${money(transferencia)}
-        </div>
-        <div class="small muted">
-          ${s.items.reduce((a,i)=>a+i.qty,0)} unidades
-        </div>
-        <div class="small muted">
-          ${s.items.map(i=>esc(i.name)+' × '+i.qty).join(', ')}
-        </div>
-      </div>`;
-    }).join('')
-    :'<div class="empty">No hay ventas en ese período.</div>';
+ let from=document.getElementById('dateFrom').value||'0000-01-01',to=document.getElementById('dateTo').value||'9999-12-31';
+ let arr=db.sales.filter(s=>s.date>=from&&s.date<=to),sum=arr.reduce((a,s)=>a+(Number(s.total)||0),0);
+ let cash=arr.reduce((a,s)=>a+(Number(s.cashAmount)||0),0),trans=arr.reduce((a,s)=>a+(Number(s.transferAmount)||0),0);
+ let collections=[];
+ db.receivables.forEach(r=>(r.payments||[]).forEach(p=>{if(p.date>=from&&p.date<=to&&p.note!=='Entrega inicial')collections.push({...p,customer:r.customer})}));
+ collections.forEach(p=>{cash+=Number(p.cashAmount)||0;trans+=Number(p.transferAmount)||0});
+ document.getElementById('rTotal').textContent=money(sum);document.getElementById('rCount').textContent=arr.length;document.getElementById('rCash').textContent=money(cash);document.getElementById('rTransfer').textContent=money(trans);
+ document.getElementById('history').innerHTML=arr.length?arr.map(s=>`<div class="product"><div class="between"><b>${esc(s.date)} · ${esc(s.time)}</b><b>${money(s.total)}</b></div><div class="small muted">Efectivo: ${money(s.cashAmount||0)} · Transferencia: ${money(s.transferAmount||0)}</div>${s.customer?`<div class="small muted">Cliente: ${esc(s.customer)} (cuenta por cobrar)</div>`:''}<div class="small muted">${(s.items||[]).reduce((a,i)=>a+i.qty,0)} unidades · ${(s.items||[]).map(i=>esc(i.name)+' × '+i.qty).join(', ')}</div></div>`).join(''):'<div class="empty">No hay ventas en ese período.</div>';
+ document.getElementById('collectionHistory').innerHTML=collections.length?collections.map(p=>`<div class="product"><div class="between"><b>${esc(p.date)} · ${esc(p.customer)}</b><b>${money(p.amount)}</b></div><div class="small muted">Efectivo: ${money(p.cashAmount)} · Transferencia: ${money(p.transferAmount)}</div></div>`).join(''):'<div class="empty">No hay cobros posteriores en ese período.</div>'
 }
-function backup(){let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-ringomotos-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Copia de seguridad descargada')}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos y ventas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales};saveDB();renderHome();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};r.readAsText(f)}
-document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();renderHome();renderProducts();renderReports();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .catch(error => console.error('Error al registrar:', error));
-  });
+function backup(){
+ let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:2,exportedAt:new Date().toISOString(),products:db.products,sales:db.sales,receivables:db.receivables},null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-ringomotos-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia de seguridad descargada')
 }
+function restoreBackup(e){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos, ventas y cuentas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales,receivables:Array.isArray(d.receivables)?d.receivables:[]};saveDB();renderHome();renderProducts();renderReceivables();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};
+ r.readAsText(f)
+}
+document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();
+renderHome();renderProducts();renderReports();renderReceivables();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js').catch(error=>console.error('Error al registrar:',error))})}
 </script>
- 
 </body></html>
