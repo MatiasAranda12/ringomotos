@@ -55,6 +55,18 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
 
 <section id="products" class="page">
  <div class="between"><h2>Productos</h2><button class="primary inlinebtn" onclick="openProduct()">＋ Agregar</button></div>
+ <div class="card" style="margin-bottom:12px">
+  <h2 style="margin-top:0">Ingreso de mercadería</h2>
+  <p class="small muted">Agregá todos los artículos que llegaron en una misma compra. El stock se suma recién cuando confirmás el ingreso.</p>
+  <label>Artículo</label><select id="entryProduct"></select>
+  <label>Cantidad recibida</label><input id="entryQty" type="number" min="1" step="1" value="1">
+  <button class="secondary full" style="margin-top:10px" onclick="addEntryItem()">＋ Agregar artículo al ingreso</button>
+  <div id="entryCart" style="margin-top:10px"></div>
+  <button class="primary full" id="confirmEntryBtn" style="margin-top:12px" onclick="confirmStockEntry()" disabled>Confirmar ingreso y sumar stock</button>
+ </div>
+ <h2>Historial de ingresos</h2>
+ <div id="stockEntryHistory" class="card" style="margin-bottom:14px"></div>
+ <h2>Productos</h2>
  <input id="searchProduct" placeholder="Buscar por nombre o código…" oninput="renderProducts()">
  <div id="productList" class="card" style="margin-top:12px"></div>
 </section>
@@ -129,7 +141,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
  <h2 style="margin-top:18px">Movimientos de cobros</h2><div class="card" id="collectionHistory"></div>
  <h2 style="margin-top:18px">Respaldo de datos</h2>
  <div class="card">
-  <p class="small muted">Exportá productos, ventas, cuentas por cobrar y cobros. Guardá el archivo en un lugar seguro.</p>
+  <p class="small muted">Exportá productos, ventas, cuentas por cobrar, cobros e ingresos de mercadería. Guardá el archivo en un lugar seguro.</p>
   <button class="primary full" onclick="backup()">Descargar copia de seguridad</button>
   <label class="btn neutral full" style="display:block;text-align:center;margin-top:9px">Restaurar copia de seguridad<input type="file" accept="application/json,.json" onchange="restoreBackup(event)" style="display:none"></label>
  </div>
@@ -137,7 +149,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}.hidden{display:none!
 
 <section id="settings" class="page">
  <h2>Configuración</h2><div class="card">
-  <b>RingoMotos Stock</b><p class="small muted">Versión con pagos mixtos, cuentas por cobrar e informe por artículos.</p><hr>
+  <b>RingoMotos Stock</b><p class="small muted">Versión con pagos mixtos, cuentas por cobrar, informe por artículos e ingreso de mercadería.</p><hr>
   <p class="small">Los datos se guardan localmente en este dispositivo. Para pasar la información a otro equipo, usá el respaldo manual.</p>
   <button class="neutral full" onclick="showPage('reports')">Ir a informes y respaldo</button>
  </div>
@@ -167,7 +179,7 @@ let db=loadDB(), cart=[];
 function loadDB(){
  try{
   const d=JSON.parse(localStorage.getItem(KEY))||{};
-  return {products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[]};
+  return {products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[]};
  }catch(e){return {products:[],sales:[],receivables:[]}}
 }
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -192,7 +204,7 @@ document.getElementById('initialPayment').addEventListener('change',e=>{
 function showPage(id){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
- if(id==='home')renderHome();if(id==='products')renderProducts();if(id==='sale'){renderSaleChoices();renderCart()}
+ if(id==='home')renderHome();if(id==='products'){renderProducts();renderStockEntryForm();renderStockEntryHistory();}if(id==='sale'){renderSaleChoices();renderCart()}
  if(id==='receivables')renderReceivables();if(id==='reports')renderReports();window.scrollTo(0,0)
 }
 function paymentTotals(method,total,cashId,transferId){
@@ -221,6 +233,52 @@ function renderHome(){
  document.getElementById('lowCount').textContent=low.length+' artículos';
  document.getElementById('lowList').innerHTML=low.length?low.map(p=>`<div class="between" style="padding:5px 0"><span>${esc(p.name)}</span><b>${p.stock} u.</b></div>`).join(''):'No hay alertas.'
 }
+let entryCart=[];
+function renderStockEntryForm(){
+ const select=document.getElementById('entryProduct');
+ if(!select)return;
+ const previous=select.value;
+ const products=[...db.products].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ select.innerHTML=products.length?products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · Stock actual: ${Number(p.stock)||0}</option>`).join(''):'<option value="">Primero cargá un producto</option>';
+ if(products.some(p=>p.id===previous))select.value=previous;
+ renderEntryCart();
+}
+function addEntryItem(){
+ const id=document.getElementById('entryProduct').value;
+ const qty=Number(document.getElementById('entryQty').value);
+ const p=db.products.find(x=>x.id===id);
+ if(!p){toast('Primero cargá o seleccioná un producto.');return}
+ if(!Number.isInteger(qty)||qty<=0){toast('Ingresá una cantidad entera mayor que cero.');return}
+ const line=entryCart.find(x=>x.id===id);
+ if(line)line.qty+=qty;else entryCart.push({id,qty});
+ document.getElementById('entryQty').value='1';
+ renderEntryCart();
+}
+function changeEntryQty(id,delta){
+ const line=entryCart.find(x=>x.id===id);if(!line)return;
+ line.qty+=delta;if(line.qty<=0)entryCart=entryCart.filter(x=>x.id!==id);
+ renderEntryCart();
+}
+function renderEntryCart(){
+ const el=document.getElementById('entryCart'),btn=document.getElementById('confirmEntryBtn');if(!el||!btn)return;
+ el.innerHTML=entryCart.length?entryCart.map(line=>{const p=db.products.find(x=>x.id===line.id);return p?`<div class="product"><div class="between"><div><b>${esc(p.name)}</b><div class="small muted">Stock actual: ${Number(p.stock)||0} · Después del ingreso: ${(Number(p.stock)||0)+line.qty}</div></div><div class="row" style="flex:0 0 auto;max-width:150px"><button class="neutral inlinebtn" onclick="changeEntryQty('${p.id}',-1)">−</button><b>${line.qty}</b><button class="neutral inlinebtn" onclick="changeEntryQty('${p.id}',1)">＋</button></div></div></div>`:''}).join(''):'<div class="empty">Todavía no agregaste artículos a este ingreso.</div>';
+ btn.disabled=!entryCart.length;btn.style.opacity=entryCart.length?'1':'.55';
+}
+function confirmStockEntry(){
+ if(!entryCart.length){toast('Agregá al menos un artículo.');return}
+ for(const line of entryCart){const p=db.products.find(x=>x.id===line.id);if(!p||!Number.isInteger(line.qty)||line.qty<=0){toast('Revisá los artículos del ingreso.');return}}
+ const details=entryCart.map(line=>{const p=db.products.find(x=>x.id===line.id);return {productId:p.id,name:p.name,code:p.code||'',qty:line.qty}});
+ const summary=details.map(x=>x.name+' × '+x.qty).join('\n');
+ if(!confirm('Confirmar ingreso de mercadería?\n\n'+summary+'\n\nSe sumarán estas cantidades al stock.'))return;
+ details.forEach(line=>{const p=db.products.find(x=>x.id===line.productId);p.stock=Number(p.stock||0)+line.qty});
+ db.stockEntries.unshift({id:uid(),date:today(),time:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),items:details});
+ entryCart=[];saveDB();renderProducts();renderHome();renderStockEntryForm();renderStockEntryHistory();toast('Ingreso registrado y stock actualizado.');
+}
+function renderStockEntryHistory(){
+ const el=document.getElementById('stockEntryHistory');if(!el)return;
+ const entries=Array.isArray(db.stockEntries)?db.stockEntries:[];
+ el.innerHTML=entries.length?entries.map(entry=>`<div class="product"><div class="between"><b>${esc(entry.date||'')}${entry.time?' · '+esc(entry.time):''}</b><span class="tag good">${(entry.items||[]).reduce((a,x)=>a+(Number(x.qty)||0),0)} unidades</span></div><div class="small muted" style="margin-top:6px">${(entry.items||[]).map(x=>esc(x.name)+' × '+(Number(x.qty)||0)).join(' · ')}</div></div>`).join(''):'<div class="empty">Todavía no hay ingresos registrados.</div>';
+}
 function renderProducts(){
  let q=(document.getElementById('searchProduct')?.value||'').toLowerCase();
  let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q));let el=document.getElementById('productList');
@@ -235,9 +293,9 @@ function saveProduct(){
  if(code&&db.products.some(p=>(p.code||'').toLowerCase()===code.toLowerCase()&&p.id!==id)){toast('Ese código ya existe.');return}
  if(id){let p=db.products.find(x=>x.id===id);if(p)Object.assign(p,{name,code,cost,price,stock,min})}
  else db.products.push({id:uid(),name,code,cost,price,stock,min});
- saveDB();closeProduct();renderProducts();renderHome();toast('Producto guardado')
+ saveDB();closeProduct();renderProducts();renderHome();renderStockEntryForm();toast('Producto guardado')
 }
-function deleteProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;if(!confirm('¿Eliminar '+p.name+' del catálogo? Las ventas anteriores se conservan.'))return;db.products=db.products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);saveDB();renderProducts();toast('Producto eliminado')}
+function deleteProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;if(!confirm('¿Eliminar '+p.name+' del catálogo? Las ventas anteriores se conservan.'))return;db.products=db.products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);saveDB();renderProducts();renderStockEntryForm();renderEntryCart();toast('Producto eliminado')}
 function renderSaleChoices(){let q=(document.getElementById('saleSearch')?.value||'').toLowerCase();let arr=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)&&p.stock>0);document.getElementById('saleChoices').innerHTML=arr.length?arr.map(p=>`<div class="between" style="padding:9px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.name)}</b><div class="small muted">${money(p.price)} · Stock ${p.stock}</div></div><button class="secondary inlinebtn" onclick="addCart('${p.id}')">Agregar</button></div>`).join(''):'<div class="small muted" style="padding:12px 0">No hay productos disponibles para esa búsqueda.</div>'}
 function addCart(id){let p=db.products.find(x=>x.id===id),c=cart.find(x=>x.id===id);if(!p)return;if(c){if(c.qty>=p.stock){toast('No hay más unidades disponibles.');return}c.qty++}else cart.push({id,qty:1});renderCart()}
 function changeQty(id,delta){let c=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);if(!c||!p)return;c.qty+=delta;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);else if(c.qty>p.stock){c.qty=p.stock;toast('No alcanza el stock disponible.')}renderCart()}
@@ -356,16 +414,16 @@ function exportArticleReport(){
  a.href=url;a.download='ventas-por-articulo-'+from+'-a-'+to+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Informe descargado para abrir en Excel.')
 }
 function backup(){
- let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:2,exportedAt:new Date().toISOString(),products:db.products,sales:db.sales,receivables:db.receivables},null,2)],{type:'application/json'});
+ let blob=new Blob([JSON.stringify({app:'RingoMotos Stock',version:2,exportedAt:new Date().toISOString(),products:db.products,sales:db.sales,receivables:db.receivables,stockEntries:db.stockEntries},null,2)],{type:'application/json'});
  let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-ringomotos-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia de seguridad descargada')
 }
 function restoreBackup(e){
  let f=e.target.files[0];if(!f)return;let r=new FileReader();
- r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos, ventas y cuentas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales,receivables:Array.isArray(d.receivables)?d.receivables:[]};saveDB();renderHome();renderProducts();renderReceivables();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};
+ r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw Error();if(!confirm('Esto reemplazará los productos, ventas y cuentas actuales por los del respaldo. ¿Continuar?'))return;db={products:d.products,sales:d.sales,receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[]};saveDB();renderHome();renderProducts();renderStockEntryForm();renderStockEntryHistory();renderReceivables();renderReports();toast('Respaldo restaurado')}catch(err){alert('El archivo no parece ser un respaldo válido de RingoMotos.')}e.target.value=''};
  r.readAsText(f)
 }
 document.getElementById('dateFrom').value=today().slice(0,8)+'01';document.getElementById('dateTo').value=today();
-renderHome();renderProducts();renderReports();renderReceivables();
+renderHome();renderProducts();renderStockEntryForm();renderStockEntryHistory();renderReports();renderReceivables();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js').catch(error=>console.error('Error al registrar:',error))})}
 </script>
 </body></html>
