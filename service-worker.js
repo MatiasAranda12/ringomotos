@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'ringomotos-v4';
+const CACHE_NAME = 'ringomotos-v5';
 
 const FILES_TO_CACHE = [
   './',
