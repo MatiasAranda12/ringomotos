@@ -238,7 +238,7 @@ let db=loadDB(), cart=[];
 function loadDB(){
  try{
   const d=JSON.parse(localStorage.getItem(KEY))||{};
-  const data={products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[],cashMovements:Array.isArray(d.cashMovements)?d.cashMovements:[],suppliers:Array.isArray(d.suppliers)?d.suppliers:[],supplierPurchases:Array.isArray(d.supplierPurchases)?d.supplierPurchases:[]};
+const data={products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],receivables:Array.isArray(d.receivables)?d.receivables:[],stockEntries:Array.isArray(d.stockEntries)?d.stockEntries:[],cashMovements:Array.isArray(d.cashMovements)?d.cashMovements:[],suppliers:Array.isArray(d.suppliers)?d.suppliers:[],supplierPurchases:Array.isArray(d.supplierPurchases)?d.supplierPurchases:[],cashOpeningInitialized:d.cashOpeningInitialized===true};
   return data;
  }catch(e){return {products:[],sales:[],receivables:[],stockEntries:[],cashMovements:[],suppliers:[],supplierPurchases:[],cashOpeningInitialized:false}}
 }
